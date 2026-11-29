@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: batch-writer
+
+  # Der batch-writer hat absichtlich keinen Webserver und keinen offenen Port.
+  main:
+    web-application-type: none
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/chat?reWriteBatchedInserts=true&connectTimeout=3&socketTimeout=5}
+    username: ${SPRING_DATASOURCE_USERNAME:chat}
+    password: ${SPRING_DATASOURCE_PASSWORD:chat}
+    hikari:
+      # Kurze Timeouts sorgen fuer schnelle Fehlererkennung und zuegige Erholung nach DB-Ausfall (S7).
+      connection-timeout: 3000
+      validation-timeout: 2000
+      initialization-fail-timeout: -1
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:chat}
+    password: ${SPRING_RABBITMQ_PASSWORD:chat}
+
+app:
+  batch:
+    size: ${APP_BATCH_SIZE:500}
+    receive-timeout-ms: ${APP_BATCH_RECEIVE_TIMEOUT_MS:200}
+    prefetch-count: ${APP_BATCH_PREFETCH_COUNT:500}
+    db-retry-attempts: ${APP_BATCH_DB_RETRY_ATTEMPTS:30}
+    db-retry-delay-ms: ${APP_BATCH_DB_RETRY_DELAY_MS:2000}
+  persist:
+    delivery-limit: ${APP_PERSIST_DELIVERY_LIMIT:5}
+
+logging:
+  level:
+    ch.benedict.m321: INFO

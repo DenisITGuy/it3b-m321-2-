@@ -1,0 +1,54 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: chat-service
+
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/chat}
+    username: ${SPRING_DATASOURCE_USERNAME:chat}
+    password: ${SPRING_DATASOURCE_PASSWORD:chat}
+    hikari:
+      # Kurze Timeouts sorgen dafuer, dass ein DB-Ausfall den Live-Stream nicht blockiert.
+      connection-timeout: 3000
+      validation-timeout: 2000
+      initialization-fail-timeout: -1
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:chat}
+    password: ${SPRING_RABBITMQ_PASSWORD:chat}
+
+app:
+  persist:
+    delivery-limit: ${APP_PERSIST_DELIVERY_LIMIT:5}
+  live:
+    # 950 ready + 50 prefetch <= 1000 Nachrichten insgesamt in der Live-Queue.
+    queue-max-length: ${APP_LIVE_QUEUE_MAX_LENGTH:950}
+    queue-prefetch: ${APP_LIVE_QUEUE_PREFETCH:50}
+    queue-ttl-ms: ${APP_LIVE_QUEUE_TTL_MS:30000}
+    recent-buffer-size: ${APP_LIVE_RECENT_BUFFER_SIZE:1000}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    ch.benedict.m321: INFO
