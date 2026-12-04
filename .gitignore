@@ -15,3 +15,7 @@ out/
 # Lokale Umgebungsvariablen (niemals committen)
 .env
 
+
+# grill-me: Sitzung mit Token und lokale Protokolle (niemals committen)
+.grill/
+docs/grill-protokoll-*.md
