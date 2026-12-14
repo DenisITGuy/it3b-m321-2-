@@ -313,4 +313,15 @@ nichts verloren.
 - [ ] **Schritt 5:** Erst nach ausdrücklichem OK der lernenden Person: `git tag bewertung-3` und
   `git push origin main --tags`
 
-**Geprüft und korrigiert:** _(nach dem Task ausfüllen)_
+**Geprüft und korrigiert:** `mvn clean test` 12/12, `npm test` 25/25 grün. Mit curl am Stack: nur
+`gateway` mit Host-Port, keine CORS-Konfiguration, `?lastEventId=` durch den Gateway liefert genau
+die verpassten Nachrichten; bei gestopptem `chat-service` antwortet der Gateway nach ca. 4 s
+(DNS-Suche) mit 502. S2–S7 im Browser mit zwei Fenstern von der lernenden Person bestätigt (Chrome-
+Automation war nicht verbunden). `CLAUDE.md`-Durchsicht ohne Befund. Nachfragen: Neuverbindung nach
+Neustart richtig dem eigenen Code zugeordnet (502 → `CLOSED` → `setTimeout`). Korrigiert: Der
+`chat-service` schreibt **nicht** in die Datenbank, er publiziert auf `chat.messages`; gespeichert
+wird über `chat.persist` im `batch-writer`, live über `chat.live.<id>` → `LiveMessageListener` →
+`StreamBroker`. Korrigiert: Lokales Einfügen ergäbe keine Doppelten (gleiche `id`); der Grund ist
+ein einziger Weg in die Liste, damit man sieht, was wirklich durchs System lief.
+Bewusst offen (klein): leerer Raum ohne `lastEventId`, Fehlermeldung bleibt nach Raumwechsel,
+kein automatisches Scrollen.
