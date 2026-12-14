@@ -128,7 +128,12 @@ Zeit-Rückweg nur mit `anchor` läuft; der Client bekommt danach nur neue Nachri
 - [ ] **Schritt 5: Tests grün** — `npm test` → alle PASS; `npm run build` → ohne Fehler
 - [ ] **Schritt 6: Fragen, dann Commit** `git commit -m "feat(web-ui): Grundgerüst und Nachrichten-Hilfsfunktionen"`
 
-**Geprüft und korrigiert:** _(nach dem Task ausfüllen)_
+**Geprüft und korrigiert:** Versionen: React 19, Vite 8, Vitest 5. Nachfragen alle richtig:
+`reverse()` würde die Server-Liste verändern (Mutation), die Schleife baut eine neue; `push` auf
+derselben Liste gibt dieselbe Referenz zurück, React zeichnet dann nicht neu; Doppelte trotz
+`fuegeNachrichtHinzu`, wenn dieselbe Nachricht mit anderer `id` kommt. Ergänzt: Das passiert bei
+uns real, wenn nach verlorener Antwort nochmals gesendet wird (S7), weil der Server eine neue UUID
+vergibt. Übung `darfSenden` auf Wunsch von Claude gelöst und Zeile für Zeile erklärt.
 
 ---
 

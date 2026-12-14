@@ -1,0 +1,13 @@
+/* Schlichtes Aussehen für die ganze Seite. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.chat {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+}

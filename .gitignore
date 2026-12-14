@@ -19,3 +19,7 @@ out/
 # grill-me: Sitzung mit Token und lokale Protokolle (niemals committen)
 .grill/
 docs/grill-protokoll-*.md
+
+# web-ui (Node)
+node_modules/
+web-ui/dist/
