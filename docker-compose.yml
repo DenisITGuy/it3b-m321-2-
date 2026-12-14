@@ -1,6 +1,8 @@
-# Gesamt-Stack fuer Bewertung 1 (batch-writer) und Bewertung 2 (Live-Zustellung).
-# Alle Dienste liegen ausschliesslich im internen Netz chat-net.
-# Kein Dienst veroeffentlicht einen Port auf den Host.
+# Gesamt-Stack fuer Bewertung 1 (batch-writer), Bewertung 2 (Live-Zustellung)
+# und Bewertung 3 (Chat-Oberflaeche mit Gateway).
+# Alle Dienste liegen im internen Netz chat-net.
+# Einziger Port auf dem Host ist 8080 beim gateway; alle anderen Dienste sind von aussen
+# nicht erreichbar.
 
 services:
   postgres:
@@ -89,6 +91,20 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - chat-net
+
+  # Einziger Eingang von aussen: liefert die React-App aus und leitet /api an den chat-service
+  # weiter (siehe gateway/nginx.conf). Baut im Dockerfile zuerst web-ui mit Node.
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - chat-service
     restart: unless-stopped
     networks:
       - chat-net

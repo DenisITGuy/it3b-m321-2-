@@ -287,7 +287,13 @@ Stufe 2 `nginx:alpine`, kopiert `dist/` nach `/usr/share/nginx/html` und `nginx.
   - `curl -s -N --max-time 3 "http://localhost:8080/api/stream?roomId=allgemein"` → zeigt sofort `:connected`
 - [ ] **Schritt 4: Fragen, dann Commit** `git commit -m "feat(gateway): nginx liefert web-ui aus und leitet an chat-service weiter"`
 
-**Geprüft und korrigiert:** _(nach dem Task ausfüllen)_
+**Geprüft und korrigiert:** Korrigiert: `.dockerignore` liegt in der Repo-Wurzel statt in `web-ui/`,
+weil der Build-Kontext `.` ist; sonst kämen Windows-`node_modules` ins Image. curl-Prüfungen alle
+wie erwartet, zusätzlich Live-Zustellung durch nginx nachgewiesen (`id:`/`data:` am Stream).
+Nachfragen richtig: kein CORS, weil gleicher Ursprung und nginx → chat-service Server-zu-Server;
+ohne `proxy_buffering off` kommen Events verspätet oder nie; ohne `proxy_read_timeout` alle 60 s
+Neuverbindung. Ergänzt: Diese Neuverbindung macht der Browser selbst mit `Last-Event-ID`, es geht
+nichts verloren.
 
 ---
 

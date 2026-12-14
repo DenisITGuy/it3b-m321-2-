@@ -1,0 +1,5 @@
+# Dateien, die Docker beim Bauen nicht in den Build-Kontext schicken soll.
+# node_modules aus Windows passt nicht ins Linux-Image (npm ci installiert dort selbst),
+# und dist wird im Gateway-Build neu erzeugt.
+web-ui/node_modules
+web-ui/dist
