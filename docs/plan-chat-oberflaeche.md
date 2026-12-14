@@ -79,7 +79,12 @@ an. `gateway/` baut die App und liefert sie mit nginx aus, zusammen mit den Weit
 - [ ] **Schritt 5: Fragen an die lernende Person, dann Commit**
   `git commit -m "feat(chat-service): lastEventId auch als Query-Parameter"`
 
-**Geprüft und korrigiert:** _(nach dem Task ausfüllen)_
+**Geprüft und korrigiert:** Test `headerWinsOverQueryParameter` war schon vor der Änderung grün
+(der Header war bisher der einzige Weg); rot waren die beiden anderen. Nachfragen: Vorrang des
+Headers richtig begründet (Browser setzt ihn bei eigener Neuverbindung, aktueller); `never()` statt
+nur 400 richtig erklärt (keine Nebenwirkung). Korrigiert: Unbekannte `lastEventId` liefert **nichts**
+nach (nicht den ganzen Ringpuffer), weil `findAfterId` bei unbekannter ID `null` gibt und der
+Zeit-Rückweg nur mit `anchor` läuft; der Client bekommt danach nur neue Nachrichten.
 
 ---
 

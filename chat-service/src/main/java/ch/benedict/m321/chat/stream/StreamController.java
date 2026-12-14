@@ -53,15 +53,33 @@ public class StreamController {
             @RequestParam String roomId,
 
             @Parameter(description = "UUID der zuletzt empfangenen Nachricht fuer lueckenloses Nachladen")
-            @RequestHeader(value = "Last-Event-ID", required = false) String lastEventIdHeader) {
+            @RequestHeader(value = "Last-Event-ID", required = false) String lastEventIdHeader,
+
+            @Parameter(description = "Wie Last-Event-ID, aber als Parameter in der Adresse. "
+                                   + "Fuer Browser, die beim Oeffnen keinen Header setzen koennen. "
+                                   + "Ist der Header gesetzt, gilt der Header.")
+            @RequestParam(value = "lastEventId", required = false) String lastEventIdParameter) {
 
         if (roomId == null || roomId.isBlank()) {
             log.warn("SSE-Anfrage ohne roomId abgelehnt");
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "roomId fehlt");
         }
 
-        UUID lastEventId = parseLastEventId(lastEventIdHeader);
+        String chosenLastEventId = chooseLastEventId(lastEventIdHeader, lastEventIdParameter);
+        UUID lastEventId = parseLastEventId(chosenLastEventId);
         return streamBroker.subscribe(roomId, lastEventId);
+    }
+
+    /**
+     * Waehlt, welche letzte ID gilt: der Header, wenn er gesetzt ist, sonst der Parameter.
+     * Den Header schickt der Browser nur bei seiner eigenen Neuverbindung; die Web-Oberflaeche
+     * muss nach einem endgueltigen Abbruch selbst neu verbinden und kann dann nur den Parameter nutzen.
+     */
+    private String chooseLastEventId(String headerValue, String parameterValue) {
+        if (headerValue != null && !headerValue.isBlank()) {
+            return headerValue;
+        }
+        return parameterValue;
     }
 
     /**
