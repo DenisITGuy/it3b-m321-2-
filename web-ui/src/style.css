@@ -11,3 +11,73 @@ body {
   margin: 0 auto;
   padding: 1rem;
 }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.raeume button {
+  margin-right: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #a1a1aa;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.raeume button.aktiv {
+  background: #18181b;
+  color: white;
+}
+
+.nachrichten {
+  list-style: none;
+  padding: 0;
+  min-height: 300px;
+}
+
+.nachrichten li {
+  background: white;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.absender {
+  font-weight: bold;
+  margin-right: 0.5rem;
+}
+
+.zeit {
+  color: #71717a;
+  font-size: 0.8rem;
+}
+
+.text {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+}
+
+.leer {
+  color: #71717a;
+  min-height: 300px;
+}
+
+.eingabe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.eingabe input {
+  flex: 1;
+  padding: 0.5rem;
+}
+
+.fehler {
+  width: 100%;
+  color: #b91c1c;
+  margin: 0;
+}

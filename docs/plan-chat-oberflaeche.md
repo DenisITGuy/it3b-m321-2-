@@ -180,7 +180,11 @@ vergibt. Übung `darfSenden` auf Wunsch von Claude gelöst und Zeile für Zeile 
 - [ ] **Schritt 5: Bauen** — `npm run build` → ohne Fehler; `npm test` → PASS
 - [ ] **Schritt 6: Fragen, dann Commit** `git commit -m "feat(web-ui): Senden, Verlauf und Raumwahl"`
 
-**Geprüft und korrigiert:** _(nach dem Task ausfüllen)_
+**Geprüft und korrigiert:** Nachfragen richtig beantwortet: `fetch` wirft bei 500 nicht, nur bei
+Netzwerkfehler, darum Status selbst prüfen; ohne `sendetGerade` zwei POSTs mit zwei ids, die
+`fuegeNachrichtHinzu` nicht als doppelt erkennt; `<b>fett</b>` erscheint wörtlich, entschieden
+durch `{nachricht.text}`. Der vorläufige Verlaufs-`useEffect` in `App` nutzt `.then/.catch`; er wird
+in Task 4 ersetzt.
 
 ---
 
