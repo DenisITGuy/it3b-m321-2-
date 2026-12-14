@@ -241,7 +241,13 @@ beiVerlauf, beiNachricht)` aufrufen und die Stopp-Funktion als Aufräumfunktion 
   `npm run build` ohne Fehler
 - [ ] **Schritt 5: Fragen, dann Commit** `git commit -m "feat(web-ui): Live-Verbindung mit Raumwechsel und Neuverbindung"`
 
-**Geprüft und korrigiert:** _(nach dem Task ausfüllen)_
+**Geprüft und korrigiert:** Gegenprobe: Ohne `readyState`-Prüfung wird
+`keinNeuverbindenWennBrowserSelbstVerbindet` rot, ohne `gestoppt`-Prüfung nach dem Verlauf
+`stoppeVorEndeDesVerlaufsOeffnetNichts`. Nachfragen: S4-Kette richtig (`return stoppe` → React ruft
+beim Raumwechsel auf → `quelle.close()`). Präzisiert: Neuverbinden bei jedem `onerror` gäbe zwei
+offene Verbindungen; doppelt *angezeigt* würde dank `fuegeNachrichtHinzu` nichts. Ergänzt: Ohne
+`gestoppt`-Prüfung bliebe ein Stream des alten Raums offen, den niemand mehr schliesst, weil
+`quelle` beim `stoppe()` noch `null` war.
 
 ---
 

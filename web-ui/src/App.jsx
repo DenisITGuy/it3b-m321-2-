@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import EingabeZeile from "./EingabeZeile.jsx";
 import NachrichtenListe from "./NachrichtenListe.jsx";
 import RaumAuswahl from "./RaumAuswahl.jsx";
-import { ladeVerlauf } from "./chatApi.js";
+import { starteLiveVerbindung } from "./liveVerbindung.js";
+import { fuegeNachrichtHinzu } from "./nachrichten.js";
 
 // Die festen Räume. Der chat-service hat keine Raumverwaltung; ein Raum ist einfach ein Name.
 const RAEUME = ["allgemein", "m321", "pause"];
@@ -14,25 +15,26 @@ function App() {
   const [raum, setzeRaum] = useState("allgemein");
   const [nachrichten, setzeNachrichten] = useState([]);
 
-  // Läuft beim Start und jedes Mal, wenn sich der Raum ändert: lädt den Verlauf des Raums.
-  // Vorläufig; im nächsten Schritt übernimmt das die Live-Verbindung.
+  // Läuft beim Start und jedes Mal, wenn sich der Raum ändert ([raum] am Ende):
+  // leert die Liste und verbindet live mit dem neuen Raum.
   useEffect(() => {
-    let abgebrochen = false;
+    // Der Verlauf ersetzt die ganze Liste.
+    function beiVerlauf(verlauf) {
+      setzeNachrichten(verlauf);
+    }
+
+    // Eine Live-Nachricht wird angehängt, aber nur, wenn ihre id noch fehlt (keine Doppelten, S5).
+    // Wir übergeben setzeNachrichten eine Funktion statt einer Liste: So bekommen wir sicher die
+    // aktuelle Liste, auch wenn mehrere Nachrichten kurz nacheinander eintreffen.
+    function beiNachricht(neueNachricht) {
+      setzeNachrichten((alteListe) => fuegeNachrichtHinzu(alteListe, neueNachricht));
+    }
+
     setzeNachrichten([]);
-    ladeVerlauf(raum)
-      .then((verlauf) => {
-        // Wurde inzwischen der Raum gewechselt, gehört diese Antwort zum alten Raum.
-        if (!abgebrochen) {
-          setzeNachrichten(verlauf);
-        }
-      })
-      .catch(() => {
-        // Ohne Verlauf bleibt die Liste leer; Senden funktioniert trotzdem.
-      });
-    // Aufräumfunktion: React ruft sie auf, bevor der Effekt für den neuen Raum läuft.
-    return () => {
-      abgebrochen = true;
-    };
+    const stoppe = starteLiveVerbindung(raum, beiVerlauf, beiNachricht);
+    // Die zurückgegebene Funktion ist die Aufräumfunktion. React ruft sie auf, bevor der Effekt
+    // für den nächsten Raum läuft: Der alte Stream wird geschlossen, bevor der neue aufgeht (S4).
+    return stoppe;
   }, [raum]);
 
   return (
