@@ -32,6 +32,9 @@ public class MessageController {
     /** Obergrenze fuer limit, damit einzelne Anfragen die Datenbank nicht ueberlasten. */
     private static final int MAX_LIMIT = 100;
 
+    /** So viele Zeichen fassen die Spalten room_id und sender (VARCHAR(100) in db/01-schema.sql). */
+    private static final int MAX_NAME_LENGTH = 100;
+
     private final MessageService messageService;
 
     /**
@@ -83,7 +86,7 @@ public class MessageController {
             summary = "Nachricht senden",
             description = "Publiziert eine Nachricht auf den Fanout-Exchange chat.messages.")
     @ApiResponse(responseCode = "202", description = "Nachricht angenommen und publiziert")
-    @ApiResponse(responseCode = "400", description = "Pflichtfeld fehlt oder ist leer")
+    @ApiResponse(responseCode = "400", description = "Pflichtfeld fehlt, ist leer oder zu lang")
     @PostMapping
     public ResponseEntity<Message> send(@RequestBody NewMessage incoming) {
         if (incoming == null) {
@@ -101,6 +104,18 @@ public class MessageController {
         if (incoming.text() == null || incoming.text().isBlank()) {
             log.warn("Sendeanfrage mit leerem Text fuer Raum {} abgelehnt", incoming.roomId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "text darf nicht leer sein");
+        }
+        // Zu lange Werte schon hier ablehnen: Nach dem 202 wuerde die Datenbank sie verweigern und
+        // der batch-writer legte die Nachricht in chat.dlq. Der Client erfuehre davon nichts.
+        if (incoming.roomId().length() > MAX_NAME_LENGTH) {
+            log.warn("Sendeanfrage mit zu langer roomId abgelehnt");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "roomId darf hoechstens " + MAX_NAME_LENGTH + " Zeichen haben");
+        }
+        if (incoming.sender().length() > MAX_NAME_LENGTH) {
+            log.warn("Sendeanfrage mit zu langem sender fuer Raum {} abgelehnt", incoming.roomId());
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "sender darf hoechstens " + MAX_NAME_LENGTH + " Zeichen haben");
         }
 
         Message published = messageService.sendMessage(incoming);

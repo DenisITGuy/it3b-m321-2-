@@ -100,4 +100,67 @@ class MessageControllerTest {
                         .content(body))
                 .andExpect(status().isBadRequest());
     }
+
+    /**
+     * Prueft, dass ein Absendername mit 101 Zeichen mit HTTP 400 abgelehnt wird.
+     * Die Spalte sender fasst nur 100 Zeichen; ohne diese Pruefung bekaeme der Client ein 202,
+     * obwohl die Nachricht spaeter in chat.dlq landet und nie gespeichert wird.
+     */
+    @Test
+    void sendRejectsTooLongSender() throws Exception {
+        String tooLongSender = "n".repeat(101);
+        String body = """
+                {
+                  "roomId": "allgemein",
+                  "sender": "%s",
+                  "text": "Hallo"
+                }
+                """.formatted(tooLongSender);
+
+        mockMvc.perform(post("/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+    }
+
+    /**
+     * Prueft, dass eine Raum-Kennung mit 101 Zeichen mit HTTP 400 abgelehnt wird.
+     * Fuer room_id gilt in der Datenbank dieselbe Grenze von 100 Zeichen.
+     */
+    @Test
+    void sendRejectsTooLongRoomId() throws Exception {
+        String tooLongRoomId = "r".repeat(101);
+        String body = """
+                {
+                  "roomId": "%s",
+                  "sender": "lernende1",
+                  "text": "Hallo"
+                }
+                """.formatted(tooLongRoomId);
+
+        mockMvc.perform(post("/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+    }
+
+    /**
+     * Prueft die Grenze selbst: genau 100 Zeichen passen in die Datenbank und sind erlaubt.
+     */
+    @Test
+    void sendAcceptsSenderWithExactly100Characters() throws Exception {
+        String longestSender = "n".repeat(100);
+        String body = """
+                {
+                  "roomId": "allgemein",
+                  "sender": "%s",
+                  "text": "Hallo"
+                }
+                """.formatted(longestSender);
+
+        mockMvc.perform(post("/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isAccepted());
+    }
 }

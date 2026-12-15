@@ -8,6 +8,10 @@ import { fuegeNachrichtHinzu } from "./nachrichten.js";
 // Die festen Räume. Der chat-service hat keine Raumverwaltung; ein Raum ist einfach ein Name.
 const RAEUME = ["allgemein", "m321", "pause"];
 
+// Längster erlaubter Name. Der chat-service lehnt längere mit 400 ab, weil die Datenbank nur
+// 100 Zeichen speichert. Das Eingabefeld lässt darum gar nicht erst mehr zu.
+const MAX_NAME_LAENGE = 100;
+
 // Oberste Komponente. Sie merkt sich Name, aktuellen Raum und die angezeigten Nachrichten
 // und gibt sie an die Teile der Oberfläche weiter.
 function App() {
@@ -48,6 +52,7 @@ function App() {
             value={name}
             onChange={(ereignis) => setzeName(ereignis.target.value)}
             placeholder="z. B. denis"
+            maxLength={MAX_NAME_LAENGE}
           />
         </label>
       </header>
