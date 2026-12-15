@@ -33,7 +33,9 @@ services:
       - "5672"
       - "15672"
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      # Prueft den AMQP-Port selbst. "ping" meldet schon "gesund", bevor RabbitMQ auf 5672 hoert;
+      # dann starten chat-service und batch-writer zu frueh und bekommen "Connection refused".
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_listener", "5672"]
       interval: 5s
       timeout: 5s
       retries: 15
