@@ -325,3 +325,13 @@ wird über `chat.persist` im `batch-writer`, live über `chat.live.<id>` → `Li
 ein einziger Weg in die Liste, damit man sieht, was wirklich durchs System lief.
 Bewusst offen (klein): leerer Raum ohne `lastEventId`, Fehlermeldung bleibt nach Raumwechsel,
 kein automatisches Scrollen.
+
+**Nachtest vom 15.12.2026:** `mvn clean test` 15/15, `npm test` 25/25 grün; S1–S7 und die
+Lastszenarien aus Bewertung 1 und 2 am echten Stack geprüft. Drei Fehler gefunden und behoben:
+Name oder Raum über 100 Zeichen bekam 202, landete aber in `chat.dlq` (jetzt 400); direkt nach
+einem Stopp des `chat-service` hing das Senden 60 s (jetzt `proxy_connect_timeout 3s`); der
+RabbitMQ-Healthcheck meldete «gesund», bevor Port 5672 offen war (jetzt `check_port_listener`).
+Nachfragen: Verbindungs-Timeout gilt nur beim Aufbauen, beim offenen Stream zählt
+`proxy_read_timeout` (richtig); Healthcheck meldete zu früh «healthy» (richtig). Korrigiert: Ein
+Datenbankfehler käme **nicht** als 500 zum Client, weil der `chat-service` nicht in die Datenbank
+schreibt. Der Fehler entsteht erst später im `batch-writer`, der Client hat dann schon sein 202.
