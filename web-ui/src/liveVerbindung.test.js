@@ -138,6 +138,24 @@ describe("starteLiveVerbindung", () => {
     expect(alleQuellen[1].url).toBe("/api/stream?roomId=allgemein&lastEventId=c");
   });
 
+  // Leerer Raum: Es gibt keine letzte id, also kann der Server nichts nachliefern. Was während des
+  // Abbruchs geschrieben wurde, kommt dann nur über den Verlauf.
+  test("lädt beim Neuverbinden ohne letzte id den Verlauf nochmals", async () => {
+    vi.mocked(ladeVerlauf).mockResolvedValueOnce([]);
+    vi.mocked(ladeVerlauf).mockResolvedValueOnce([a]);
+    const beiVerlauf = vi.fn();
+
+    starteLiveVerbindung("allgemein", beiVerlauf, vi.fn());
+    await lassePromisesLaufen();
+    alleQuellen[0].readyState = FalscheEventSource.CLOSED;
+    alleQuellen[0].onerror();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(beiVerlauf).toHaveBeenLastCalledWith([a]);
+    expect(alleQuellen.length).toBe(2);
+    expect(alleQuellen[1].url).toBe("/api/stream?roomId=allgemein&lastEventId=a");
+  });
+
   test("verbindet nicht selbst neu, solange der Browser es noch versucht", async () => {
     vi.mocked(ladeVerlauf).mockResolvedValue([a]);
 

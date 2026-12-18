@@ -42,8 +42,19 @@ export function starteLiveVerbindung(raum, beiVerlauf, beiNachricht) {
       if (gestoppt) {
         return;
       }
-      wiederholTimer = setTimeout(oeffneStream, NEUVERBINDEN_NACH_MS);
+      wiederholTimer = setTimeout(verbindeNeu, NEUVERBINDEN_NACH_MS);
     };
+  }
+
+  // Verbindet nach einem endgültigen Abbruch neu. Kennen wir eine letzte id, liefert der Server ab
+  // dort nach. In einem leeren Raum gibt es keine id; dann laden wir den Verlauf nochmals, sonst
+  // fehlten die Nachrichten, die während des Abbruchs geschrieben wurden.
+  function verbindeNeu() {
+    if (letzteBekannteId === null) {
+      starte();
+      return;
+    }
+    oeffneStream();
   }
 
   // Lädt den Verlauf und öffnet danach den Stream. Ohne Verlauf (z. B. Datenbank weg) wird trotzdem
