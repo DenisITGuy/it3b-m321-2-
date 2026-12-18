@@ -24,6 +24,9 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:chat}
     password: ${SPRING_RABBITMQ_PASSWORD:chat}
+    # Ist RabbitMQ weg, gibt ein Verbindungsversuch nach 3 s auf. Standard waeren 60 s: So lange
+    # bliebe der Senden-Knopf in der Oberflaeche gesperrt, ohne Fehlermeldung.
+    connection-timeout: 3s
 
 app:
   persist:

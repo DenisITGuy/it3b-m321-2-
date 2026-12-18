@@ -24,9 +24,11 @@ import java.util.concurrent.TimeUnit;
 import ch.benedict.m321.chat.message.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.rabbitmq.client.ConnectionFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -104,6 +106,18 @@ class LiveDeliveryIntegrationTest {
         if (instanceB != null) {
             instanceB.close();
         }
+    }
+
+    /**
+     * Prueft, dass ein Verbindungsversuch zu RabbitMQ nach 3 s aufgibt statt nach 60 s.
+     * Sonst bleibt der Senden-Knopf der Oberflaeche so lange gesperrt, wenn der Broker weg ist.
+     */
+    @Test
+    void givesUpConnectingToRabbitAfterThreeSeconds() {
+        CachingConnectionFactory connectionFactory = instanceA.getBean(CachingConnectionFactory.class);
+        ConnectionFactory rabbitClient = connectionFactory.getRabbitConnectionFactory();
+
+        assertEquals(3000, rabbitClient.getConnectionTimeout());
     }
 
     /**
