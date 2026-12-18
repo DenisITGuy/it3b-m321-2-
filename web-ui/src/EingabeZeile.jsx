@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sendeNachricht } from "./chatApi.js";
 import { darfSenden } from "./nachrichten.js";
 
@@ -9,6 +9,12 @@ function EingabeZeile({ name, raum }) {
   const [text, setzeText] = useState("");
   const [fehlermeldung, setzeFehlermeldung] = useState("");
   const [sendetGerade, setzeSendetGerade] = useState(false);
+
+  // Läuft bei jedem Raumwechsel ([raum] am Ende): Eine Fehlermeldung gehört zum alten Raum und
+  // verschwindet. Der Text bleibt stehen, damit nichts Getipptes verloren geht.
+  useEffect(() => {
+    setzeFehlermeldung("");
+  }, [raum]);
 
   // Läuft beim Klick auf "Senden" und bei Enter im Textfeld (beides löst das Formular aus).
   async function beimSenden(ereignis) {

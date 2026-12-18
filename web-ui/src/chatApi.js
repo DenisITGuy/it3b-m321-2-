@@ -43,7 +43,7 @@ export async function sendeNachricht(raum, name, text) {
   const antwort = await fetch("/api/messages", optionen);
   // Der chat-service antwortet mit 202 Accepted: angenommen, gespeichert wird später im batch-writer.
   if (antwort.status !== 202) {
-    throw new Error("Senden fehlgeschlagen (Status " + antwort.status + ")");
+    throw new Error("Der Server antwortet mit Status " + antwort.status);
   }
   const angenommeneNachricht = await antwort.json();
   return angenommeneNachricht;
