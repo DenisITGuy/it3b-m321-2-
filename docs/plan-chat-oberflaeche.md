@@ -62,21 +62,21 @@ an. `gateway/` baut die App und liefert sie mit nginx aus, zusammen mit den Weit
 - Nutzt: `StreamBroker.subscribe(String roomId, UUID lastEventId)` (bestehend)
 - Liefert: Query-Parameter `lastEventId` an `/stream` und `/api/stream`
 
-- [ ] **Schritt 1: Test schreiben** — `@WebMvcTest(StreamController.class)`, `@MockitoBean
+- [x] **Schritt 1: Test schreiben** — `@WebMvcTest(StreamController.class)`, `@MockitoBean
   StreamBroker`, `subscribe(...)` gibt `new SseEmitter()` zurück. Drei Tests:
   - `lastEventIdAsQueryParameterIsPassedToBroker`: `GET /api/stream?roomId=allgemein&lastEventId=aaaaaaaa-0000-0000-0000-000000000001`
     → `verify(streamBroker).subscribe("allgemein", UUID.fromString("aaaaaaaa-0000-0000-0000-000000000001"))`
   - `headerWinsOverQueryParameter`: Header `Last-Event-ID: aaaaaaaa-0000-0000-0000-000000000001`,
     Parameter `bbbbbbbb-0000-0000-0000-000000000002` → `subscribe` mit der `aaaaaaaa…`-UUID
   - `invalidQueryParameterIsRejected`: `lastEventId=kaputt` → Status 400, `subscribe` nie aufgerufen
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
   `mvn -pl chat-service test -Dtest=StreamControllerTest` → die ersten beiden FAIL (`subscribe` mit `null`)
-- [ ] **Schritt 3: Umsetzen** — Parameter `@RequestParam(value = "lastEventId", required = false)
+- [x] **Schritt 3: Umsetzen** — Parameter `@RequestParam(value = "lastEventId", required = false)
   String lastEventIdParameter`; neue Methode `private String chooseLastEventId(String header,
   String parameter)` gibt den Header zurück, wenn er nicht leer ist, sonst den Parameter. Danach wie
   bisher `parseLastEventId(...)`. Swagger-`@Parameter`-Beschreibung ergänzen.
-- [ ] **Schritt 4: Tests grün** — `mvn -pl chat-service test` → alle PASS (auch die bestehenden)
-- [ ] **Schritt 5: Fragen an die lernende Person, dann Commit**
+- [x] **Schritt 4: Tests grün** — `mvn -pl chat-service test` → alle PASS (auch die bestehenden)
+- [x] **Schritt 5: Fragen an die lernende Person, dann Commit**
   `git commit -m "feat(chat-service): lastEventId auch als Query-Parameter"`
 
 **Geprüft und korrigiert:** Test `headerWinsOverQueryParameter` war schon vor der Änderung grün
@@ -115,18 +115,18 @@ Zeit-Rückweg nur mit `anchor` läuft; der Client bekommt danach nur neue Nachri
 - `darfSenden(name: string, text: string) → boolean` — `false`, wenn eines nach `trim()` leer ist
 - `Nachricht` = `{ id, roomId, sender, text, sentAt }` wie vom `chat-service`
 
-- [ ] **Schritt 1: Gerüst anlegen** — `npm install react react-dom` und
+- [x] **Schritt 1: Gerüst anlegen** — `npm install react react-dom` und
   `npm install -D vite @vitejs/plugin-react vitest` in `web-ui/`; `npm run build` → `dist/` entsteht
-- [ ] **Schritt 2: Tests schreiben** (`nachrichten.test.js`), mit `a = {id:"a",…}`, `b`, `c`:
+- [x] **Schritt 2: Tests schreiben** (`nachrichten.test.js`), mit `a = {id:"a",…}`, `b`, `c`:
   - `verlaufInZeitfolge([c, b, a])` ergibt `[a, b, c]`; die Eingabe bleibt `[c, b, a]`
   - `fuegeNachrichtHinzu([a, b], c)` ergibt `[a, b, c]` und ist nicht dieselbe Liste wie die Eingabe
   - `fuegeNachrichtHinzu([a, b], {...a})` ist **dieselbe** Liste (`toBe`)
   - `letzteId([a, b])` ist `"b"`, `letzteId([])` ist `null`
   - `darfSenden("denis", "hallo")` true; `darfSenden("   ", "hallo")` false; `darfSenden("denis", "  ")` false
-- [ ] **Schritt 3: Tests laufen lassen** — `npm test` → FAIL (Funktionen fehlen)
-- [ ] **Schritt 4: `nachrichten.js` umsetzen** — nur `for`-Schleifen, keine `map`/`filter`/`reverse`-Ketten
-- [ ] **Schritt 5: Tests grün** — `npm test` → alle PASS; `npm run build` → ohne Fehler
-- [ ] **Schritt 6: Fragen, dann Commit** `git commit -m "feat(web-ui): Grundgerüst und Nachrichten-Hilfsfunktionen"`
+- [x] **Schritt 3: Tests laufen lassen** — `npm test` → FAIL (Funktionen fehlen)
+- [x] **Schritt 4: `nachrichten.js` umsetzen** — nur `for`-Schleifen, keine `map`/`filter`/`reverse`-Ketten
+- [x] **Schritt 5: Tests grün** — `npm test` → alle PASS; `npm run build` → ohne Fehler
+- [x] **Schritt 6: Fragen, dann Commit** `git commit -m "feat(web-ui): Grundgerüst und Nachrichten-Hilfsfunktionen"`
 
 **Geprüft und korrigiert:** Versionen: React 19, Vite 8, Vitest 5. Nachfragen alle richtig:
 `reverse()` würde die Server-Liste verändern (Mutation), die Schleife baut eine neue; `push` auf
@@ -167,18 +167,18 @@ vergibt. Übung `darfSenden` auf Wunsch von Claude gelöst und Zeile für Zeile 
     fügt die gesendete Nachricht **nicht** selbst in die Liste ein (sie kommt über den Stream)
   - `App` — Zustand `name`, `raum` (Start `allgemein`), `nachrichten`; `RAEUME = ["allgemein", "m321", "pause"]`
 
-- [ ] **Schritt 1: Tests schreiben** (`chatApi.test.js`, `fetch` mit `vi.stubGlobal` ersetzt):
+- [x] **Schritt 1: Tests schreiben** (`chatApi.test.js`, `fetch` mit `vi.stubGlobal` ersetzt):
   - `streamAdresse("allgemein", null)` ist `"/api/stream?roomId=allgemein"`
   - `streamAdresse("a b", "x-1")` ist `"/api/stream?roomId=a%20b&lastEventId=x-1"`
   - `ladeVerlauf("m321")` ruft `fetch("/api/messages?roomId=m321&limit=50")` und dreht `[c, b, a]` zu `[a, b, c]`
   - `sendeNachricht(...)` mit Antwort-Status 400 wirft; mit 500 wirft; mit 202 gibt den JSON-Körper zurück
   - `sendeNachricht(...)`, wenn `fetch` selbst wirft (Server weg) → wirft weiter
-- [ ] **Schritt 2: Tests laufen lassen** → FAIL
-- [ ] **Schritt 3: `chatApi.js` umsetzen**, dann **Tests grün** (`npm test`)
-- [ ] **Schritt 4: Komponenten und `App` umsetzen.** `App` lädt in diesem Task den Verlauf noch
+- [x] **Schritt 2: Tests laufen lassen** → FAIL
+- [x] **Schritt 3: `chatApi.js` umsetzen**, dann **Tests grün** (`npm test`)
+- [x] **Schritt 4: Komponenten und `App` umsetzen.** `App` lädt in diesem Task den Verlauf noch
   mit einem einfachen `useEffect` auf `raum` (wird in Task 4 durch die Live-Verbindung ersetzt).
-- [ ] **Schritt 5: Bauen** — `npm run build` → ohne Fehler; `npm test` → PASS
-- [ ] **Schritt 6: Fragen, dann Commit** `git commit -m "feat(web-ui): Senden, Verlauf und Raumwahl"`
+- [x] **Schritt 5: Bauen** — `npm run build` → ohne Fehler; `npm test` → PASS
+- [x] **Schritt 6: Fragen, dann Commit** `git commit -m "feat(web-ui): Senden, Verlauf und Raumwahl"`
 
 **Geprüft und korrigiert:** Nachfragen richtig beantwortet: `fetch` wirft bei 500 nicht, nur bei
 Netzwerkfehler, darum Status selbst prüfen; ohne `sendetGerade` zwei POSTs mit zwei ids, die
@@ -221,7 +221,7 @@ In `App`: `useEffect` mit Abhängigkeit `[raum]`: Liste leeren, `starteLiveVerbi
 beiVerlauf, beiNachricht)` aufrufen und die Stopp-Funktion als Aufräumfunktion zurückgeben.
 `beiNachricht` ruft `setzeNachrichten(function (alte) { return fuegeNachrichtHinzu(alte, neue); })`.
 
-- [ ] **Schritt 1: Tests schreiben** (`liveVerbindung.test.js`, mit einer kleinen Klasse
+- [x] **Schritt 1: Tests schreiben** (`liveVerbindung.test.js`, mit einer kleinen Klasse
   `FalscheEventSource` über `vi.stubGlobal` (mit `static CLOSED = 2`, Feldern `url`, `readyState`,
   `onmessage`, `onerror` und einer `close()`, die sich den Aufruf merkt), die jede erzeugte Instanz in einer Liste merkt, und
   `vi.useFakeTimers()`; `ladeVerlauf` per `vi.mock("./chatApi.js")`):
@@ -235,11 +235,11 @@ beiVerlauf, beiNachricht)` aufrufen und die Stopp-Funktion als Aufräumfunktion 
     1999 ms → noch 1 Quelle; 2000 ms → 2. Quelle mit `…&lastEventId=c`
   - `keinNeuverbindenWennBrowserSelbstVerbindet`: `readyState = 0`, `onerror()`, 5000 ms → weiterhin 1 Quelle
   - `keinNeuverbindenNachStoppe`: `readyState = 2`, `onerror()`, `stoppe()`, 5000 ms → 1 Quelle
-- [ ] **Schritt 2: Tests laufen lassen** → FAIL
-- [ ] **Schritt 3: `liveVerbindung.js` umsetzen** → `npm test` PASS
-- [ ] **Schritt 4: `App.jsx` umstellen** (einfachen Verlaufs-`useEffect` aus Task 3 ersetzen) →
+- [x] **Schritt 2: Tests laufen lassen** → FAIL
+- [x] **Schritt 3: `liveVerbindung.js` umsetzen** → `npm test` PASS
+- [x] **Schritt 4: `App.jsx` umstellen** (einfachen Verlaufs-`useEffect` aus Task 3 ersetzen) →
   `npm run build` ohne Fehler
-- [ ] **Schritt 5: Fragen, dann Commit** `git commit -m "feat(web-ui): Live-Verbindung mit Raumwechsel und Neuverbindung"`
+- [x] **Schritt 5: Fragen, dann Commit** `git commit -m "feat(web-ui): Live-Verbindung mit Raumwechsel und Neuverbindung"`
 
 **Geprüft und korrigiert:** Gegenprobe: Ohne `readyState`-Prüfung wird
 `keinNeuverbindenWennBrowserSelbstVerbindet` rot, ohne `gestoppt`-Prüfung nach dem Verlauf
@@ -278,14 +278,14 @@ Dockerfile: Stufe 1 `node:22-alpine`, `npm ci`, `npm run build` in `web-ui/`;
 Stufe 2 `nginx:alpine`, kopiert `dist/` nach `/usr/share/nginx/html` und `nginx.conf` nach
 `/etc/nginx/conf.d/default.conf`.
 
-- [ ] **Schritt 1: Dateien schreiben**
-- [ ] **Schritt 2: Stack bauen** — `docker compose up -d --build` → alle Dienste `running`;
+- [x] **Schritt 1: Dateien schreiben**
+- [x] **Schritt 2: Stack bauen** — `docker compose up -d --build` → alle Dienste `running`;
   `docker compose ps` zeigt nur beim `gateway` `0.0.0.0:8080->8080/tcp`
-- [ ] **Schritt 3: Prüfen mit curl**
+- [x] **Schritt 3: Prüfen mit curl**
   - `curl -s http://localhost:8080/ | grep -c "<div id=\"root\">"` → `1`
   - `curl -s -X POST http://localhost:8080/api/messages -H "Content-Type: application/json" -d '{"roomId":"allgemein","sender":"curl","text":"hallo"}'` → JSON mit `id`
   - `curl -s -N --max-time 3 "http://localhost:8080/api/stream?roomId=allgemein"` → zeigt sofort `:connected`
-- [ ] **Schritt 4: Fragen, dann Commit** `git commit -m "feat(gateway): nginx liefert web-ui aus und leitet an chat-service weiter"`
+- [x] **Schritt 4: Fragen, dann Commit** `git commit -m "feat(gateway): nginx liefert web-ui aus und leitet an chat-service weiter"`
 
 **Geprüft und korrigiert:** Korrigiert: `.dockerignore` liegt in der Repo-Wurzel statt in `web-ui/`,
 weil der Build-Kontext `.` ist; sonst kämen Windows-`node_modules` ins Image. curl-Prüfungen alle
@@ -305,12 +305,12 @@ nichts verloren.
 - **Auftrag an die KI:** «Führe S1 bis S8 aus der Spezifikation nacheinander aus, behebe Fehler und
   trage das Ergebnis ein.»
 
-- [ ] **Schritt 1:** `mvn clean test` (Wurzel) → BUILD SUCCESS; `npm test` in `web-ui/` → PASS (S8)
-- [ ] **Schritt 2:** S1–S7 nach Spezifikation Abschnitt 6 im Browser; zusätzlich Doppelklick auf
+- [x] **Schritt 1:** `mvn clean test` (Wurzel) → BUILD SUCCESS; `npm test` in `web-ui/` → PASS (S8)
+- [x] **Schritt 2:** S1–S7 nach Spezifikation Abschnitt 6 im Browser; zusätzlich Doppelklick auf
   «Senden» → Nachricht erscheint genau einmal (Review-Fokus 4)
-- [ ] **Schritt 3:** `CLAUDE.md`-Durchsicht von `web-ui/src/`, `gateway/` und `StreamController` (S8)
-- [ ] **Schritt 4:** «Geprüft und korrigiert» in allen Tasks ausgefüllt; Fragen, dann Commit
-- [ ] **Schritt 5:** Erst nach ausdrücklichem OK der lernenden Person: `git tag bewertung-3` und
+- [x] **Schritt 3:** `CLAUDE.md`-Durchsicht von `web-ui/src/`, `gateway/` und `StreamController` (S8)
+- [x] **Schritt 4:** «Geprüft und korrigiert» in allen Tasks ausgefüllt; Fragen, dann Commit
+- [x] **Schritt 5:** Erst nach ausdrücklichem OK der lernenden Person: `git tag bewertung-3` und
   `git push origin main --tags`
 
 **Geprüft und korrigiert:** `mvn clean test` 12/12, `npm test` 25/25 grün. Mit curl am Stack: nur
@@ -335,3 +335,20 @@ Nachfragen: Verbindungs-Timeout gilt nur beim Aufbauen, beim offenen Stream zäh
 `proxy_read_timeout` (richtig); Healthcheck meldete zu früh «healthy» (richtig). Korrigiert: Ein
 Datenbankfehler käme **nicht** als 500 zum Client, weil der `chat-service` nicht in die Datenbank
 schreibt. Der Fehler entsteht erst später im `batch-writer`, der Client hat dann schon sein 202.
+
+**Zweiter Nachtest vom 15.12.2026:** `mvn clean test` 17/17, `npm test` 26/26 grün; S2–S7 mit zwei
+Browserfenstern automatisch geprüft, dazu 1000 Nachrichten über zwei `chat-service`-Instanzen. Die
+drei bewusst offenen Punkte aus Task 6 sind erledigt: Neuverbindung im leeren Raum lädt den Verlauf
+nochmals, die Fehlermeldung verschwindet beim Raumwechsel, die Liste scrollt zur neuesten Nachricht.
+Zusätzlich gefunden und behoben: Bei gestopptem RabbitMQ hing das Senden 60 s (jetzt
+`connection-timeout: 3s` im `chat-service`); ein NUL-Zeichen bekam 202, landete aber in `chat.dlq`
+(jetzt 400); die Fehlermeldung nannte «Senden fehlgeschlagen» doppelt.
+
+**Dritter Nachtest vom 18.12.2026:** `mvn clean test` 17/17, `npm test` 26/26 grün. Am Stack mit
+curl: Senden 202, Nachricht kommt im Stream und im Verlauf an; NUL-Zeichen 400, `chat.dlq` leer;
+RabbitMQ gestoppt → 500 nach 3,0 s; `chat-service` gestoppt → 502 nach 4 s, nach dem Start wieder 202.
+Nachfragen: `useEffect` in `NachrichtenListe` scrollt erst, wenn die neue Zeile in der Seite steht
+(richtig); ohne `[raum]` löscht der Effekt die Meldung nach jedem Rendern, mit `[]` nur einmal beim
+Start (richtig). Korrigiert: Bei `verbindeNeu` wurde der Verlauf schon geladen, er war nur leer;
+`letzteBekannteId` ist `null`, weil der Raum leer war. Ohne erneutes Laden fehlten die Nachrichten,
+die während des Abbruchs geschrieben wurden.
