@@ -32,10 +32,12 @@ header {
   color: white;
 }
 
+/* Feste Höhe mit eigenem Scrollbalken: So bleibt das Eingabefeld darunter immer sichtbar. */
 .nachrichten {
   list-style: none;
   padding: 0;
-  min-height: 300px;
+  height: 60vh;
+  overflow-y: auto;
 }
 
 .nachrichten li {
@@ -58,11 +60,13 @@ header {
 .text {
   margin: 0.25rem 0 0;
   white-space: pre-wrap;
+  /* Sehr lange Wörter oder Links umbrechen, statt die Liste breiter zu machen. */
+  overflow-wrap: anywhere;
 }
 
 .leer {
   color: #71717a;
-  min-height: 300px;
+  height: 60vh;
 }
 
 .eingabe {
