@@ -86,7 +86,7 @@ public class MessageController {
             summary = "Nachricht senden",
             description = "Publiziert eine Nachricht auf den Fanout-Exchange chat.messages.")
     @ApiResponse(responseCode = "202", description = "Nachricht angenommen und publiziert")
-    @ApiResponse(responseCode = "400", description = "Pflichtfeld fehlt, ist leer oder zu lang")
+    @ApiResponse(responseCode = "400", description = "Pflichtfeld fehlt, ist leer, zu lang oder enthaelt ein NUL-Zeichen")
     @PostMapping
     public ResponseEntity<Message> send(@RequestBody NewMessage incoming) {
         if (incoming == null) {
@@ -118,7 +118,26 @@ public class MessageController {
                     HttpStatus.BAD_REQUEST, "sender darf hoechstens " + MAX_NAME_LENGTH + " Zeichen haben");
         }
 
+        rejectNulCharacter("roomId", incoming.roomId());
+        rejectNulCharacter("sender", incoming.sender());
+        rejectNulCharacter("text", incoming.text());
+
         Message published = messageService.sendMessage(incoming);
         return ResponseEntity.accepted().body(published);
+    }
+
+    /**
+     * Lehnt einen Wert mit HTTP 400 ab, wenn er das NUL-Zeichen (Zeichen Nummer 0) enthaelt.
+     * PostgreSQL kann es in keinem Textfeld speichern; nach dem 202 landete die Nachricht sonst
+     * in chat.dlq, obwohl sie live schon alle gesehen haben.
+     */
+    private void rejectNulCharacter(String fieldName, String value) {
+        // indexOf liefert die Position des Zeichens oder -1, wenn es nicht vorkommt.
+        int position = value.indexOf('\0');
+        if (position >= 0) {
+            log.warn("Sendeanfrage mit NUL-Zeichen im Feld {} abgelehnt", fieldName);
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, fieldName + " enthaelt ein ungueltiges Zeichen");
+        }
     }
 }

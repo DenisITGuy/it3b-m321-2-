@@ -145,6 +145,27 @@ class MessageControllerTest {
     }
 
     /**
+     * Prueft, dass das NUL-Zeichen in jedem Textfeld mit HTTP 400 abgelehnt wird.
+     * PostgreSQL kann es nicht speichern; ohne diese Pruefung bekaeme der Client ein 202,
+     * obwohl die Nachricht spaeter in chat.dlq landet.
+     */
+    @Test
+    void sendRejectsNulCharacterInEveryField() throws Exception {
+        // \\u0000 steht im JSON als Zeichenfolge; erst Jackson macht daraus das NUL-Zeichen.
+        List<String> bodies = List.of(
+                "{\"roomId\":\"all\\u0000gemein\",\"sender\":\"denis\",\"text\":\"Hallo\"}",
+                "{\"roomId\":\"allgemein\",\"sender\":\"de\\u0000nis\",\"text\":\"Hallo\"}",
+                "{\"roomId\":\"allgemein\",\"sender\":\"denis\",\"text\":\"Hal\\u0000lo\"}");
+
+        for (String body : bodies) {
+            mockMvc.perform(post("/messages")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    /**
      * Prueft die Grenze selbst: genau 100 Zeichen passen in die Datenbank und sind erlaubt.
      */
     @Test
