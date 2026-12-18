@@ -103,26 +103,18 @@ letzte ID geht nur noch über die Adresse. Ist beides gesetzt, gilt der Header.
 - **S1 – Ein Eingang, kein CORS:** Der Browser kennt nur `localhost:8080`. Alle Aufrufe der App
   sind relative Pfade (`/api/…`). nginx leitet sie im Docker-Netz an `chat-service:8080` weiter.
   `chat-service`, `rabbitmq` und `postgres` haben weiterhin keinen Host-Port.
-- **S2 – Senden und Live-Empfang:** Fenster 1 sendet, Fenster 2 im selben Raum zeigt die Nachricht
-  innert 2 s an, ohne Neuladen. Das sendende Fenster zeigt sie genau einmal an: Es fügt sie nicht
-  selbst ein, sondern bekommt sie wie alle anderen über den Stream.
+- **S2 – Senden und Live-Empfang:** Schickt jemand eine Nachricht, sehen die anderen im selben Raum sie spätestens nach 2 Sekunden, ganz ohne Neuladen. Die Liste springt dabei automatisch zur neuesten Nachricht. Der Sender fügt seine eigene Nachricht nicht selbst hinzu, sondern bekommt sie wie alle anderen über den Stream zurück – so steht sie bei ihm genau einmal.
 - **S3 – Verlauf beim Betreten:** Beim Öffnen eines Raums lädt die App die letzten 50 Nachrichten,
   älteste oben. Danach öffnet sie den Stream mit der ID der neuesten Verlaufsnachricht als
   `lastEventId`. So holt der Server nach, was zwischen Verlauf und Stream gesendet wurde.
 - **S4 – Raumwechsel:** Beim Wechsel wird der Stream des alten Raums geschlossen (`close()` in der
   Aufräumfunktion von `useEffect`), bevor der neue geöffnet wird. Pro Fenster ist immer genau ein
   Stream offen. Nachrichten des alten Raums erscheinen nicht mehr.
-- **S5 – Neuverbindung ohne Doppelte:** Die App merkt sich die ID der zuletzt angezeigten Nachricht.
-  Bricht der Stream ab und gibt der Browser auf, öffnet die App nach 2 s einen neuen Stream mit
-  `lastEventId`. Fehlende Nachrichten kommen nach, und keine erscheint doppelt: Die App fügt
-  eine Nachricht nur ein, wenn ihre `id` noch nicht in der Liste steht.
+- **S5 – Neuverbindung ohne Doppelte:** Die App merkt sich immer die ID der letzten Nachricht, die sie angezeigt hat. Reisst die Verbindung ab und der Browser gibt auf, macht sie nach 2 Sekunden selbst einen neuen Stream auf und schickt diese ID als lastEventId mit. Alles, was in der Zwischenzeit gesendet wurde, kommt dann nach. Bevor eine Nachricht eingefügt wird, prüft die App, ob ihre id schon in der Liste steht – so landet nichts doppelt. Gab es noch gar keine Nachricht im Raum, existiert auch keine ID; in dem Fall holt die App einfach den Verlauf nochmal.
 - **S6 – Fremder Text als Text:** Nachrichten werden mit `{nachricht.text}` in JSX angezeigt. React
   setzt das als Text ein, nicht als HTML. Ein Text wie `<img src=x onerror=alert(1)>` erscheint
   wörtlich und führt nichts aus. `dangerouslySetInnerHTML` kommt nirgends vor.
-- **S7 – Senden schlägt fehl:** Antwortet der Server nicht mit `202` oder ist er nicht erreichbar,
-  bleibt der Text im Eingabefeld stehen und darunter erscheint eine Fehlermeldung. Geleert wird das
-  Feld nur nach einer erfolgreichen Antwort. Leere Texte und ein fehlender Name werden gar nicht
-  erst gesendet.
+- **S7 – Senden schlägt fehl:** Klappt das Senden nicht, weil der Server nicht erreichbar ist oder etwas anderes als 202 antwortet, bleibt der Text im Feld und darunter wird eine Fehlermeldung angezeigt. Geleert wird das Feld erst, wenn der Server die Nachricht bestätigt hat. Wechselt man den Raum, verschwindet die alte Meldung, der getippte Text bleibt aber erhalten. Da die Verbindung nach 3 Sekunden aufgegeben wird, weiss man schnell Bescheid, wenn der chat-service oder RabbitMQ nicht läuft, statt erst nach einer Minute. Leere Texte oder ein fehlender Name werden gar nicht erst losgeschickt.
 - **S8 – Code-Qualität:** `CLAUDE.md` gilt auch für JavaScript: eine Anweisung pro Zeile, `for`
   statt `map`/`filter`-Ketten ausserhalb von JSX, sprechende deutsche Namen, über jeder Funktion
   ein Kommentar, Netzwerk- und Stream-Stellen kommentiert. In JSX ist `.map()` zum Anzeigen einer
